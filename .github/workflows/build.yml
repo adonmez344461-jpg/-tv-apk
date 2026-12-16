@@ -1,0 +1,119 @@
+name: Build APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Project
+        run: |
+          mkdir -p app/src/main/java/com/ornek/tvgateway
+          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
+          echo "dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }" >> settings.gradle
+          echo "rootProject.name = 'TVGateway'" >> settings.gradle
+          echo "include ':app'" >> settings.gradle
+          echo "org.gradle.jvmargs=-Xmx2048m" > gradle.properties
+          echo "android.useAndroidX=true" >> gradle.properties
+          echo "plugins { id 'com.android.application' version '8.2.2' apply false; id 'org.jetbrains.kotlin.android' version '1.9.22' apply false }" > build.gradle
+          echo "plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }" > app/build.gradle
+          echo "android { namespace 'com.ornek.tvgateway'; compileSdk 34; defaultConfig { applicationId 'com.ornek.tvgateway'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }; compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }; kotlinOptions { jvmTarget = '17' } }" >> app/build.gradle
+          echo "dependencies { implementation 'androidx.core:core-ktx:1.12.0'; implementation 'androidx.appcompat:appcompat:1.6.1' }" >> app/build.gradle
+          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5BQ0NFU1NfTkVUV09SS19TVEFURSIgLz4KICAgIDx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uRk9SRUdST1VORF9TRVJWSUNFIiAvPgogICAgPHVzZXMtZmVhdHVyZSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuc29mdHdhcmUubGVhbmJhY2siIGFuZHJvaWQ6cmVxdWlyZWQ9InRydWUiIC8+CiAgICA8dXNlcy1mZWF0dXJlIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5oYXJkd2FyZS50b3VjaHNjcmVlbiIgYW5kcm9pZDpyZXF1aXJlZD0iZmFsc2UiIC8+CiAgICA8YXBwbGljYXRpb24gYW5kcm9pZDpsYWJlbD0iVFYgUFM0IEdlY2lkaSIgYW5kcm9pZDp0aGVtZT0iQHN0eWxlL1RoZW1lLkFwcENvbXBhdC5Ob0FjdGlvbkJhciI+CiAgICAgICAgPGFjdGl2aXR5IGFuZHJvaWQ6bmFtZT0iLk1haW5BY3Rpdml0eSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+CiAgICAgICAgICAgIDxpbnRlbnQtZmlsdGVyPjxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIgLz48Y2F0ZWdvcnkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MRUFOQkFDS19MQVVOQ0hFUiIgLz48L2ludGVudC1maWx0ZXI+CiAgICAgICAgPC9hY3Rpdml0eT4KICAgICAgICA8c2VydmljZSBhbmRyb2lkOm5hbWU9Ii5HYXRld2F5VnBuU2VydmljZSIgYW5kcm9pZDpwZXJtaXNzaW9uPSJhbmRyb2lkLnBlcm1pc3Npb24uQklORF9WUE5fU0VSVklDRSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+CiAgICAgICAgICAgIDxpbnRlbnQtZmlsdGVyPjxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLm5ldC5WcG5TZXJ2aWNlIiAvPjwvaW50ZW50LWZpbHRlcj4KICAgICAgICA8L3NlcnZpY2U+CiAgICA8L2FwcGxpY2F0aW9uPgo8L21hbmlmZXN0Pg==" | base64 -d > app/src/main/AndroidManifest.xml
+          cat << 'EOF' > app/src/main/java/com/ornek/tvgateway/MainActivity.kt
+          package com.ornek.tvgateway
+          import android.app.Activity
+          import android.content.Intent
+          import android.net.VpnService
+          import android.os.Bundle
+          import android.view.Gravity
+          import android.widget.*
+          import androidx.appcompat.app.AppCompatActivity
+          import java.net.*
+          class MainActivity : AppCompatActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(60, 60, 60, 60) }
+                  val ipText = TextView(this).apply { text = "TV Ag Gecidi IP:\n${getLocalIp() ?: "Baglanti Yok"}"; textSize = 28f; gravity = Gravity.CENTER }
+                  val startBtn = Button(this).apply {
+                      text = "AG GECIDINI BASLAT"; textSize = 22f; isFocusable = true; isFocusableInTouchMode = true; requestFocus()
+                      setOnClickListener {
+                          val intent = VpnService.prepare(this@MainActivity)
+                          if (intent != null) startActivityForResult(intent, 0) else onActivityResult(0, Activity.RESULT_OK, null)
+                      }
+                  }
+                  layout.addView(ipText); layout.addView(startBtn); setContentView(layout)
+              }
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+                  super.onActivityResult(requestCode, resultCode, data)
+                  if (resultCode == Activity.RESULT_OK) startService(Intent(this, GatewayVpnService::class.java))
+              }
+              private fun getLocalIp(): String? {
+                  NetworkInterface.getNetworkInterfaces()?.toList()?.forEach { i ->
+                      i.inetAddresses?.toList()?.forEach { a -> if (!a.isLoopbackAddress && a is Inet4Address) return a.hostAddress }
+                  }
+                  return null
+              }
+          }
+          EOF
+          cat << 'EOF' > app/src/main/java/com/ornek/tvgateway/GatewayVpnService.kt
+          package com.ornek.tvgateway
+          import android.content.Intent
+          import android.net.VpnService
+          import android.os.ParcelFileDescriptor
+          import java.io.FileInputStream
+          import java.net.*
+          import java.nio.ByteBuffer
+          import java.util.concurrent.Executors
+          class GatewayVpnService : VpnService() {
+              private var vpnInterface: ParcelFileDescriptor? = null
+              private var isRunning = false
+              private val executor = Executors.newCachedThreadPool()
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  if (!isRunning) {
+                      isRunning = true
+                      vpnInterface = Builder().setSession("TV_PS4_Gateway").addAddress("10.0.0.1", 24).addDnsServer("1.1.1.1").addRoute("0.0.0.0", 0).setMtu(1500).establish()
+                      executor.execute { processPackets() }
+                  }
+                  return START_STICKY
+              }
+              private fun processPackets() {
+                  val fd = vpnInterface?.fileDescriptor ?: return
+                  val input = FileInputStream(fd)
+                  val buf = ByteBuffer.allocate(32767)
+                  while (isRunning) {
+                      val len = input.read(buf.array())
+                      if (len > 0) { buf.limit(len); handleIpPacket(buf); buf.clear() }
+                  }
+              }
+              private fun handleIpPacket(p: ByteBuffer) {
+                  val v = p.get(0).toInt()
+                  if ((v shr 4) != 4) return
+                  val hLen = (v and 0x0F) * 4
+                  if ((p.get(9).toInt() and 0xFF) == 17) {
+                      val ip = ByteArray(4); p.position(16); p.get(ip)
+                      val addr = InetAddress.getByAddress(ip)
+                      val port = ((p.get(hLen + 2).toInt() and 0xFF) shl 8) or (p.get(hLen + 3).toInt() and 0xFF)
+                      val uLen = (((p.get(hLen + 4).toInt() and 0xFF) shl 8) or (p.get(hLen + 5).toInt() and 0xFF)) - 8
+                      if (uLen > 0) {
+                          val data = ByteArray(uLen); p.position(hLen + 8); p.get(data)
+                          executor.execute {
+                              try { val s = DatagramSocket(); protect(s); s.send(DatagramPacket(data, data.size, addr, port)); s.close() } catch (e: Exception) {}
+                          }
+                      }
+                  }
+              }
+              override fun onDestroy() { isRunning = false; vpnInterface?.close(); executor.shutdownNow(); super.onDestroy() }
+          }
+          EOF
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TV-PS4-Gecidi
+          path: app/build/outputs/apk/debug/app-debug.apk
